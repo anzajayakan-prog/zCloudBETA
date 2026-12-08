@@ -12,9 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Buka ZIP kalau project masih berupa ZIP
+        run: |
+          if [ -z "$(find . -maxdepth 3 -name settings.gradle -not -path './.git/*' | head -1)" ]; then
+            for z in ./*.zip; do
+              if [ -f "$z" ]; then echo "Extract $z"; unzip -oq "$z" -d project_from_zip; fi
+            done
+          fi
+
       - name: Cari folder project
         run: |
-          f=$(find . -maxdepth 3 -name settings.gradle -not -path './.git/*' | head -1)
+          f=$(find . -maxdepth 4 -name settings.gradle -not -path './.git/*' | head -1)
           if [ -z "$f" ]; then
             echo "settings.gradle TIDAK ADA di repo. Upload semua isi ZIP ke repo (settings.gradle, build.gradle, app/, dll). Isi repo sekarang:"
             ls -R . | grep -v '^./.git' | head -60
